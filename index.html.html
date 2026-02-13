@@ -1,0 +1,976 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>NatRad86 · Promotion Campaign Analytics</title>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=Urbanist:wght@400;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --bg:       #0b0d12;
+    --bg2:      #12141a;
+    --bg3:      #1a1d26;
+    --surface:  #1e2230;
+    --surface2: #252936;
+    --border:   rgba(255,255,255,0.05);
+    --border2:  rgba(255,255,255,0.1);
+    
+    --primary:  #ff6b35;
+    --primary2: #ff8c61;
+    --accent:   #f7b731;
+    --purple:   #9147ff;
+    --cyan:     #1dd1a1;
+    --green:    #10ac84;
+    --blue:     #54a0ff;
+    --red:      #ee5a6f;
+    
+    --text:     #e8eaf2;
+    --muted:    #7c7f96;
+    --dim:      #4a4d5e;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Urbanist', sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+    position: relative;
+  }
+
+  /* Background effects */
+  body::before {
+    content: '';
+    position: fixed;
+    top: -50%;
+    left: -50%;
+    width: 200%;
+    height: 200%;
+    background: 
+      radial-gradient(circle at 20% 30%, rgba(255,107,53,0.08) 0%, transparent 50%),
+      radial-gradient(circle at 80% 70%, rgba(145,71,255,0.06) 0%, transparent 50%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  body::after {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 400 400' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='4'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.05'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 1;
+    opacity: 0.4;
+  }
+
+  .container {
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 32px 28px;
+    position: relative;
+    z-index: 2;
+  }
+
+  /* ===== HEADER ===== */
+  .header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 36px;
+    animation: slideDown 0.6s ease both;
+  }
+
+  .header-left {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+  }
+
+  .channel-avatar {
+    width: 68px;
+    height: 68px;
+    border-radius: 50%;
+    border: 3px solid var(--primary);
+    box-shadow: 0 0 24px rgba(255,107,53,0.4), 0 8px 32px rgba(0,0,0,0.3);
+    object-fit: cover;
+    background: var(--bg3);
+  }
+
+  .channel-info h1 {
+    font-family: 'Outfit', sans-serif;
+    font-size: 1.75rem;
+    font-weight: 800;
+    letter-spacing: -0.5px;
+    margin-bottom: 4px;
+  }
+
+  .channel-meta {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+
+  .badge {
+    font-size: 0.7rem;
+    font-family: 'IBM Plex Mono', monospace;
+    padding: 4px 10px;
+    border-radius: 6px;
+    font-weight: 600;
+    letter-spacing: 0.3px;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+
+  .badge-affiliate { background: rgba(145,71,255,0.15); color: var(--purple); border: 1px solid rgba(145,71,255,0.3); }
+  .badge-rank { background: rgba(255,107,53,0.12); color: var(--primary2); border: 1px solid rgba(255,107,53,0.25); }
+  .badge-top { background: rgba(29,209,161,0.12); color: var(--cyan); border: 1px solid rgba(29,209,161,0.25); }
+
+  .status-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--red);
+    display: inline-block;
+    margin-right: 2px;
+    box-shadow: 0 0 8px var(--red);
+  }
+
+  .status-dot.online { background: var(--green); box-shadow: 0 0 8px var(--green); }
+
+  .header-right {
+    text-align: right;
+  }
+
+  .header-title {
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    color: var(--muted);
+    font-family: 'IBM Plex Mono', monospace;
+    margin-bottom: 6px;
+  }
+
+  .header-value {
+    font-family: 'Outfit', sans-serif;
+    font-size: 1.5rem;
+    font-weight: 800;
+    color: var(--primary);
+    letter-spacing: -0.5px;
+  }
+
+  /* ===== STATS ROW ===== */
+  .stats-row {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 14px;
+    margin-bottom: 32px;
+  }
+
+  .stat-box {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 18px 20px;
+    position: relative;
+    overflow: hidden;
+    transition: all 0.25s ease;
+    animation: fadeUp 0.5s ease both;
+  }
+
+  .stat-box:hover {
+    transform: translateY(-3px);
+    border-color: var(--border2);
+    box-shadow: 0 8px 24px rgba(0,0,0,0.3);
+  }
+
+  .stat-box::before {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    height: 3px;
+    opacity: 0.8;
+  }
+
+  .stat-box.orange::before { background: linear-gradient(90deg, var(--primary), var(--accent)); }
+  .stat-box.purple::before { background: var(--purple); }
+  .stat-box.cyan::before { background: var(--cyan); }
+  .stat-box.blue::before { background: var(--blue); }
+  .stat-box.gold::before { background: var(--accent); }
+
+  .stat-label {
+    font-size: 0.7rem;
+    text-transform: uppercase;
+    letter-spacing: 1.2px;
+    color: var(--muted);
+    margin-bottom: 10px;
+    font-family: 'IBM Plex Mono', monospace;
+  }
+
+  .stat-value {
+    font-family: 'Outfit', sans-serif;
+    font-size: 1.65rem;
+    font-weight: 800;
+    letter-spacing: -1px;
+    line-height: 1;
+  }
+
+  .stat-box.orange .stat-value { color: var(--primary2); }
+  .stat-box.purple .stat-value { color: var(--purple); }
+  .stat-box.cyan .stat-value { color: var(--cyan); }
+  .stat-box.blue .stat-value { color: var(--blue); }
+  .stat-box.gold .stat-value { color: var(--accent); }
+
+  .stat-sub {
+    font-size: 0.72rem;
+    color: var(--dim);
+    margin-top: 6px;
+    font-family: 'IBM Plex Mono', monospace;
+  }
+
+  /* ===== SECTION TITLE ===== */
+  .section-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 18px;
+  }
+
+  .section-title {
+    font-family: 'Outfit', sans-serif;
+    font-size: 1.25rem;
+    font-weight: 700;
+    letter-spacing: -0.3px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .section-title .icon {
+    font-size: 1.3rem;
+  }
+
+  .view-all {
+    font-size: 0.8rem;
+    color: var(--primary);
+    text-decoration: none;
+    font-weight: 600;
+    padding: 6px 12px;
+    border-radius: 6px;
+    transition: all 0.2s;
+  }
+
+  .view-all:hover {
+    background: rgba(255,107,53,0.1);
+    color: var(--primary2);
+  }
+
+  /* ===== CAMPAIGN CARDS ===== */
+  .campaigns-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 20px;
+    margin-bottom: 32px;
+  }
+
+  .campaign-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    overflow: hidden;
+    position: relative;
+    transition: all 0.3s ease;
+    animation: fadeUp 0.6s ease both;
+  }
+
+  .campaign-card:hover {
+    transform: translateY(-4px);
+    border-color: var(--border2);
+    box-shadow: 0 12px 36px rgba(0,0,0,0.4);
+  }
+
+  .campaign-header {
+    background: linear-gradient(135deg, var(--bg3) 0%, var(--surface2) 100%);
+    padding: 20px 24px;
+    border-bottom: 1px solid var(--border);
+    position: relative;
+  }
+
+  .campaign-header::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 3px;
+  }
+
+  .campaign-card.tier-basic .campaign-header::before {
+    background: linear-gradient(90deg, var(--blue), var(--cyan));
+  }
+
+  .campaign-card.tier-premium .campaign-header::before {
+    background: linear-gradient(90deg, var(--primary), var(--accent));
+  }
+
+  .campaign-tier {
+    font-size: 0.68rem;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    font-family: 'IBM Plex Mono', monospace;
+    color: var(--muted);
+    margin-bottom: 8px;
+  }
+
+  .campaign-name {
+    font-family: 'Outfit', sans-serif;
+    font-size: 1.35rem;
+    font-weight: 800;
+    letter-spacing: -0.5px;
+    margin-bottom: 10px;
+  }
+
+  .campaign-price-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .campaign-price {
+    font-family: 'Outfit', sans-serif;
+    font-size: 2rem;
+    font-weight: 800;
+    letter-spacing: -1px;
+  }
+
+  .campaign-card.tier-basic .campaign-price { color: var(--blue); }
+  .campaign-card.tier-premium .campaign-price { color: var(--primary); }
+
+  .campaign-status {
+    padding: 5px 12px;
+    border-radius: 8px;
+    font-size: 0.7rem;
+    font-weight: 700;
+    font-family: 'IBM Plex Mono', monospace;
+    letter-spacing: 0.5px;
+  }
+
+  .status-completed {
+    background: rgba(29,209,161,0.15);
+    color: var(--cyan);
+    border: 1px solid rgba(29,209,161,0.3);
+  }
+
+  .campaign-body {
+    padding: 24px;
+  }
+
+  .campaign-desc {
+    color: var(--muted);
+    font-size: 0.88rem;
+    line-height: 1.5;
+    margin-bottom: 20px;
+  }
+
+  .metrics-section {
+    margin-bottom: 22px;
+  }
+
+  .metrics-label {
+    font-size: 0.7rem;
+    text-transform: uppercase;
+    letter-spacing: 1.2px;
+    color: var(--dim);
+    margin-bottom: 14px;
+    font-family: 'IBM Plex Mono', monospace;
+  }
+
+  .metrics-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+  }
+
+  .metric-item {
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px 12px;
+    text-align: center;
+    transition: all 0.2s;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .metric-item::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    height: 2px;
+  }
+
+  .metric-item.metric-followers::after { background: var(--purple); }
+  .metric-item.metric-viewers::after { background: var(--blue); }
+  .metric-item.metric-engagement::after { background: var(--accent); }
+  .metric-item.metric-reach::after { background: var(--cyan); }
+  .metric-item.metric-clicks::after { background: var(--primary); }
+  .metric-item.metric-roi::after { background: var(--green); }
+
+  .metric-item:hover {
+    background: var(--surface2);
+    border-color: var(--border2);
+  }
+
+  .metric-icon {
+    font-size: 1.3rem;
+    margin-bottom: 6px;
+  }
+
+  .metric-num {
+    font-family: 'Outfit', sans-serif;
+    font-size: 1.3rem;
+    font-weight: 800;
+    line-height: 1;
+    margin-bottom: 4px;
+  }
+
+  .metric-item.metric-followers .metric-num { color: var(--purple); }
+  .metric-item.metric-viewers .metric-num { color: var(--blue); }
+  .metric-item.metric-engagement .metric-num { color: var(--accent); }
+  .metric-item.metric-reach .metric-num { color: var(--cyan); }
+  .metric-item.metric-clicks .metric-num { color: var(--primary); }
+  .metric-item.metric-roi .metric-num { color: var(--green); }
+
+  .metric-name {
+    font-size: 0.68rem;
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    color: var(--muted);
+    font-family: 'IBM Plex Mono', monospace;
+  }
+
+  .metric-delta {
+    font-size: 0.65rem;
+    margin-top: 5px;
+    font-family: 'IBM Plex Mono', monospace;
+    color: var(--green);
+  }
+
+  .metric-delta.neg { color: var(--red); }
+
+  /* PERFORMANCE BREAKDOWN */
+  .performance-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+    margin-bottom: 20px;
+  }
+
+  .perf-item {
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 12px 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .perf-label {
+    font-size: 0.8rem;
+    color: var(--muted);
+    font-weight: 600;
+  }
+
+  .perf-value {
+    font-family: 'Outfit', sans-serif;
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: var(--text);
+  }
+
+  /* CHART */
+  .chart-container {
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 18px;
+    margin-bottom: 20px;
+  }
+
+  .chart-title {
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--dim);
+    margin-bottom: 14px;
+    font-family: 'IBM Plex Mono', monospace;
+  }
+
+  .chart-bars {
+    display: flex;
+    align-items: flex-end;
+    gap: 5px;
+    height: 80px;
+  }
+
+  .chart-bar {
+    flex: 1;
+    background: var(--surface2);
+    border-radius: 4px 4px 0 0;
+    transition: all 0.3s ease;
+    position: relative;
+    cursor: pointer;
+  }
+
+  .chart-bar:hover {
+    opacity: 0.8;
+    transform: translateY(-2px);
+  }
+
+  .campaign-card.tier-basic .chart-bar.active {
+    background: linear-gradient(180deg, var(--blue), var(--cyan));
+    box-shadow: 0 0 12px rgba(84,160,255,0.4);
+  }
+
+  .campaign-card.tier-premium .chart-bar.active {
+    background: linear-gradient(180deg, var(--primary), var(--accent));
+    box-shadow: 0 0 12px rgba(255,107,53,0.4);
+  }
+
+  /* INSIGHTS */
+  .insights-section {
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 18px 20px;
+  }
+
+  .insight-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .insight-item:last-child { border-bottom: none; padding-bottom: 0; }
+  .insight-item:first-child { padding-top: 0; }
+
+  .insight-icon {
+    width: 32px;
+    height: 32px;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1rem;
+    flex-shrink: 0;
+  }
+
+  .insight-icon.positive { background: rgba(29,209,161,0.15); color: var(--cyan); }
+  .insight-icon.warning { background: rgba(247,183,49,0.15); color: var(--accent); }
+  .insight-icon.info { background: rgba(84,160,255,0.15); color: var(--blue); }
+
+  .insight-text {
+    flex: 1;
+  }
+
+  .insight-title {
+    font-weight: 700;
+    font-size: 0.88rem;
+    margin-bottom: 3px;
+  }
+
+  .insight-desc {
+    font-size: 0.78rem;
+    color: var(--muted);
+    line-height: 1.4;
+  }
+
+  /* FOOTER */
+  .campaign-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 16px 24px;
+    background: var(--bg3);
+    border-top: 1px solid var(--border);
+  }
+
+  .footer-date {
+    font-size: 0.75rem;
+    color: var(--dim);
+    font-family: 'IBM Plex Mono', monospace;
+  }
+
+  .btn-view {
+    padding: 8px 18px;
+    border-radius: 8px;
+    font-family: 'Urbanist', sans-serif;
+    font-size: 0.82rem;
+    font-weight: 700;
+    border: none;
+    cursor: pointer;
+    transition: all 0.2s;
+    letter-spacing: 0.3px;
+  }
+
+  .campaign-card.tier-basic .btn-view {
+    background: rgba(84,160,255,0.12);
+    color: var(--blue);
+    border: 1px solid rgba(84,160,255,0.25);
+  }
+
+  .campaign-card.tier-basic .btn-view:hover {
+    background: rgba(84,160,255,0.2);
+  }
+
+  .campaign-card.tier-premium .btn-view {
+    background: rgba(255,107,53,0.12);
+    color: var(--primary);
+    border: 1px solid rgba(255,107,53,0.25);
+  }
+
+  .campaign-card.tier-premium .btn-view:hover {
+    background: rgba(255,107,53,0.2);
+  }
+
+  /* ===== ANIMATIONS ===== */
+  @keyframes slideDown {
+    from { opacity: 0; transform: translateY(-20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(15px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .delay-1 { animation-delay: 0.1s; }
+  .delay-2 { animation-delay: 0.2s; }
+  .delay-3 { animation-delay: 0.15s; }
+  .delay-4 { animation-delay: 0.25s; }
+  .delay-5 { animation-delay: 0.35s; }
+
+  /* ===== RESPONSIVE ===== */
+  @media (max-width: 1024px) {
+    .stats-row { grid-template-columns: repeat(3, 1fr); }
+    .campaigns-grid { grid-template-columns: 1fr; }
+  }
+
+  @media (max-width: 640px) {
+    .stats-row { grid-template-columns: repeat(2, 1fr); }
+    .metrics-grid { grid-template-columns: repeat(2, 1fr); }
+    .performance-grid { grid-template-columns: 1fr; }
+  }
+
+  /* Scrollbar */
+  ::-webkit-scrollbar { width: 8px; background: var(--bg2); }
+  ::-webkit-scrollbar-thumb { background: var(--surface2); border-radius: 6px; }
+  ::-webkit-scrollbar-thumb:hover { background: var(--surface); }
+</style>
+</head>
+<body>
+
+<div class="container">
+
+  <!-- HEADER -->
+  <div class="header">
+    <div class="header-left">
+      <img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADwAAAA8CAYAAAA6/NlyAAAACXBIWXMAAAsTAAALEwEAmpwYAAAF8WlUWHRYTUw6Y29tLmFkb2JlLnhtcAAAAAAAPD94cGFja2V0IGJlZ2luPSLvu78iIGlkPSJXNU0wTXBDZWhpSHpyZVN6TlRjemtjOWQiPz4gPHg6eG1wbWV0YSB4bWxuczp4PSJhZG9iZTpuczptZXRhLyIgeDp4bXB0az0iQWRvYmUgWE1QIENvcmUgNy4xLWMwMDAgNzkuYjBmOGJlOSwgMjAyMS8xMi8xNS0yMToyNToxNSAgICAgICAgIj4gPHJkZjpSREYgeG1sbnM6cmRmPSJodHRwOi8vd3d3LnczLm9yZy8xOTk5LzAyLzIyLXJkZi1zeW50YXgtbnMjIj4gPHJkZjpEZXNjcmlwdGlvbiByZGY6YWJvdXQ9IiIgeG1sbnM6eG1wPSJodHRwOi8vbnMuYWRvYmUuY29tL3hhcC8xLjAvIiB4bWxuczpkYz0iaHR0cDovL3B1cmwub3JnL2RjL2VsZW1lbnRzLzEuMS8iIHhtbG5zOnBob3Rvc2hvcD0iaHR0cDovL25zLmFkb2JlLmNvbS9waG90b3Nob3AvMS4wLyIgeG1sbnM6eG1wTU09Imh0dHA6Ly9ucy5hZG9iZS5jb20veGFwLzEuMC9tbS8iIHhtbG5zOnN0RXZ0PSJodHRwOi8vbnMuYWRvYmUuY29tL3hhcC8xLjAvc1R5cGUvUmVzb3VyY2VFdmVudCMiIHhtcDpDcmVhdG9yVG9vbD0iQWRvYmUgUGhvdG9zaG9wIDIzLjEgKFdpbmRvd3MpIiB4bXA6Q3JlYXRlRGF0ZT0iMjAyNC0xMi0xNFQxMDozNDoxMS0wODowMCIgeG1wOk1vZGlmeURhdGU9IjIwMjQtMTItMTRUMTA6MzQ6MzUtMDg6MDAiIHhtcDpNZXRhZGF0YURhdGU9IjIwMjQtMTItMTRUMTA6MzQ6MzUtMDg6MDAiIGRjOmZvcm1hdD0iaW1hZ2UvcG5nIiBwaG90b3Nob3A6Q29sb3JNb2RlPSIzIiB4bXBNTTpJbnN0YW5jZUlEPSJ4bXAuaWlkOmY4YTcxYTExLWE4NzktNGY0ZC1iOWU5LTE4YTE1YmVmOWZmYyIgeG1wTU06RG9jdW1lbnRJRD0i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" alt="NatRad86" class="channel-avatar" />
+      <div class="channel-info">
+        <h1>NatRad86</h1>
+        <div class="channel-meta">
+          <span class="badge badge-affiliate">⚡ AFFILIATE</span>
+          <span class="badge badge-rank">#144,675 Global</span>
+          <span class="badge badge-top">Top 2.03%</span>
+          <span style="font-size:0.8rem;color:var(--dim);font-family:'IBM Plex Mono',monospace;">
+            <span class="status-dot"></span> Last live: 1 day ago
+          </span>
+        </div>
+      </div>
+    </div>
+    <div class="header-right">
+      <div class="header-title">Total Investment</div>
+      <div class="header-value">$60.00</div>
+    </div>
+  </div>
+
+  <!-- STATS ROW -->
+  <div class="stats-row">
+    <div class="stat-box orange delay-1">
+      <div class="stat-label">Followers</div>
+      <div class="stat-value">226</div>
+      <div class="stat-sub">+34 from campaigns</div>
+    </div>
+    <div class="stat-box purple delay-2">
+      <div class="stat-label">Avg Viewers</div>
+      <div class="stat-value">14.8</div>
+      <div class="stat-sub">+3.2 from baseline</div>
+    </div>
+    <div class="stat-box cyan delay-3">
+      <div class="stat-label">Language</div>
+      <div class="stat-value">EN</div>
+      <div class="stat-sub">#71,075 English</div>
+    </div>
+    <div class="stat-box blue delay-4">
+      <div class="stat-label">Channel Age</div>
+      <div class="stat-value">7.5y</div>
+      <div class="stat-sub">Since Jul 13, 2017</div>
+    </div>
+    <div class="stat-box gold delay-5">
+      <div class="stat-label">Total ROI</div>
+      <div class="stat-value">+118%</div>
+      <div class="stat-sub">Across both promos</div>
+    </div>
+  </div>
+
+  <!-- CAMPAIGNS SECTION -->
+  <div class="section-header">
+    <div class="section-title">
+      <span class="icon">📊</span>
+      Campaign Performance Analysis
+    </div>
+    <a href="#" class="view-all">View All Reports →</a>
+  </div>
+
+  <div class="campaigns-grid">
+
+    <!-- CAMPAIGN 1: $10 Basic Promotion -->
+    <div class="campaign-card tier-basic delay-1">
+      <div class="campaign-header">
+        <div class="campaign-tier">Tier 1 · Basic Promotion</div>
+        <div class="campaign-name">Channel Visibility Boost</div>
+        <div class="campaign-price-row">
+          <div class="campaign-price">$10</div>
+          <div class="campaign-status status-completed">✓ COMPLETED</div>
+        </div>
+      </div>
+
+      <div class="campaign-body">
+        <div class="campaign-desc">
+          Entry-level promotion focused on increasing channel awareness through targeted exposure on partner directories, social media mentions, and community engagement. Designed to give your channel initial traction and visibility.
+        </div>
+
+        <div class="metrics-section">
+          <div class="metrics-label">Key Performance Metrics</div>
+          <div class="metrics-grid">
+            <div class="metric-item metric-followers">
+              <div class="metric-icon">👥</div>
+              <div class="metric-num">+12</div>
+              <div class="metric-name">Followers</div>
+              <div class="metric-delta">▲ +5.6%</div>
+            </div>
+            <div class="metric-item metric-viewers">
+              <div class="metric-icon">👁</div>
+              <div class="metric-num">+1.8</div>
+              <div class="metric-name">Avg Viewers</div>
+              <div class="metric-delta">▲ +13.8%</div>
+            </div>
+            <div class="metric-item metric-engagement">
+              <div class="metric-icon">💬</div>
+              <div class="metric-num">+24%</div>
+              <div class="metric-name">Chat Rate</div>
+              <div class="metric-delta">▲ +24%</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="chart-container">
+          <div class="chart-title">Daily Growth Trend (7 Days)</div>
+          <div class="chart-bars">
+            <div class="chart-bar active" style="height:35%"></div>
+            <div class="chart-bar active" style="height:48%"></div>
+            <div class="chart-bar active" style="height:55%"></div>
+            <div class="chart-bar active" style="height:72%"></div>
+            <div class="chart-bar active" style="height:88%"></div>
+            <div class="chart-bar active" style="height:95%"></div>
+            <div class="chart-bar active" style="height:100%"></div>
+          </div>
+        </div>
+
+        <div class="performance-grid">
+          <div class="perf-item">
+            <span class="perf-label">Total Reach</span>
+            <span class="perf-value">1,240</span>
+          </div>
+          <div class="perf-item">
+            <span class="perf-label">Click Rate</span>
+            <span class="perf-value">8.2%</span>
+          </div>
+          <div class="perf-item">
+            <span class="perf-label">New Chatters</span>
+            <span class="perf-value">18</span>
+          </div>
+          <div class="perf-item">
+            <span class="perf-label">Stream Uptime</span>
+            <span class="perf-value">14.2h</span>
+          </div>
+        </div>
+
+        <div class="insights-section">
+          <div class="insight-item">
+            <div class="insight-icon positive">✓</div>
+            <div class="insight-text">
+              <div class="insight-title">Strong Chat Engagement</div>
+              <div class="insight-desc">Your chat rate increased by 24% during the campaign period, indicating quality follower acquisition.</div>
+            </div>
+          </div>
+          <div class="insight-item">
+            <div class="insight-icon info">ℹ</div>
+            <div class="insight-text">
+              <div class="insight-title">Peak Performance on Day 5</div>
+              <div class="insight-desc">Maximum visibility and engagement occurred mid-campaign. Consider extending future promotions.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="campaign-footer">
+        <div class="footer-date">Jan 15 - Jan 22, 2025 · 7 days</div>
+        <button class="btn-view">View Details</button>
+      </div>
+    </div>
+
+    <!-- CAMPAIGN 2: $50 Channel Ranking -->
+    <div class="campaign-card tier-premium delay-2">
+      <div class="campaign-header">
+        <div class="campaign-tier">Tier 2 · Premium Ranking Service</div>
+        <div class="campaign-name">Twitch Channel Ranking</div>
+        <div class="campaign-price-row">
+          <div class="campaign-price">$50</div>
+          <div class="campaign-status status-completed">✓ COMPLETED</div>
+        </div>
+      </div>
+
+      <div class="campaign-body">
+        <div class="campaign-desc">
+          Comprehensive ranking optimization service including algorithm analysis, category positioning, peak-time streaming strategy, and advanced SEO tactics. Focused on improving your discoverability within Twitch's recommendation system.
+        </div>
+
+        <div class="metrics-section">
+          <div class="metrics-label">Advanced Analytics</div>
+          <div class="metrics-grid">
+            <div class="metric-item metric-followers">
+              <div class="metric-icon">👥</div>
+              <div class="metric-num">+22</div>
+              <div class="metric-name">Followers</div>
+              <div class="metric-delta">▲ +10.8%</div>
+            </div>
+            <div class="metric-item metric-reach">
+              <div class="metric-icon">🌐</div>
+              <div class="metric-num">4.8K</div>
+              <div class="metric-name">Total Reach</div>
+              <div class="metric-delta">▲ +285%</div>
+            </div>
+            <div class="metric-item metric-clicks">
+              <div class="metric-icon">🖱</div>
+              <div class="metric-num">12.4%</div>
+              <div class="metric-name">CTR</div>
+              <div class="metric-delta">▲ +4.2%</div>
+            </div>
+            <div class="metric-item metric-viewers">
+              <div class="metric-icon">👁</div>
+              <div class="metric-num">+4.2</div>
+              <div class="metric-name">Peak Viewers</div>
+              <div class="metric-delta">▲ +38.9%</div>
+            </div>
+            <div class="metric-item metric-engagement">
+              <div class="metric-icon">💬</div>
+              <div class="metric-num">+41%</div>
+              <div class="metric-name">Engagement</div>
+              <div class="metric-delta">▲ +41%</div>
+            </div>
+            <div class="metric-item metric-roi">
+              <div class="metric-icon">📈</div>
+              <div class="metric-num">+132%</div>
+              <div class="metric-name">ROI</div>
+              <div class="metric-delta">Target: +100%</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="chart-container">
+          <div class="chart-title">Ranking Progress (14 Days)</div>
+          <div class="chart-bars">
+            <div class="chart-bar" style="height:20%"></div>
+            <div class="chart-bar active" style="height:32%"></div>
+            <div class="chart-bar active" style="height:45%"></div>
+            <div class="chart-bar active" style="height:58%"></div>
+            <div class="chart-bar active" style="height:68%"></div>
+            <div class="chart-bar active" style="height:75%"></div>
+            <div class="chart-bar active" style="height:82%"></div>
+            <div class="chart-bar active" style="height:88%"></div>
+            <div class="chart-bar active" style="height:92%"></div>
+            <div class="chart-bar active" style="height:95%"></div>
+            <div class="chart-bar active" style="height:98%"></div>
+            <div class="chart-bar active" style="height:100%"></div>
+            <div class="chart-bar active" style="height:100%"></div>
+            <div class="chart-bar active" style="height:100%"></div>
+          </div>
+        </div>
+
+        <div class="performance-grid">
+          <div class="perf-item">
+            <span class="perf-label">Rank Improvement</span>
+            <span class="perf-value">+2,145</span>
+          </div>
+          <div class="perf-item">
+            <span class="perf-label">Category Rank</span>
+            <span class="perf-value">#128</span>
+          </div>
+          <div class="perf-item">
+            <span class="perf-label">Discovery Score</span>
+            <span class="perf-value">+67%</span>
+          </div>
+          <div class="perf-item">
+            <span class="perf-label">Recommendation</span>
+            <span class="perf-value">+85%</span>
+          </div>
+        </div>
+
+        <div class="insights-section">
+          <div class="insight-item">
+            <div class="insight-icon positive">🎯</div>
+            <div class="insight-text">
+              <div class="insight-title">Exceeded ROI Target by 32%</div>
+              <div class="insight-desc">Campaign delivered 132% ROI vs. 100% target. Follower acquisition cost: $2.27 per follower.</div>
+            </div>
+          </div>
+          <div class="insight-item">
+            <div class="insight-icon positive">📊</div>
+            <div class="insight-text">
+              <div class="insight-title">Algorithm Visibility Improved</div>
+              <div class="insight-desc">Your channel now appears in 3x more recommended sections. Peak visibility during 7-10 PM EST.</div>
+            </div>
+          </div>
+          <div class="insight-item">
+            <div class="insight-icon warning">⚠</div>
+            <div class="insight-text">
+              <div class="insight-title">Maintain Streaming Consistency</div>
+              <div class="insight-desc">To preserve ranking gains, maintain at least 3-4 streams/week at optimized hours (7-10 PM EST).</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="campaign-footer">
+        <div class="footer-date">Jan 28 - Feb 11, 2025 · 14 days</div>
+        <button class="btn-view">View Details</button>
+      </div>
+    </div>
+
+  </div><!-- /campaigns-grid -->
+
+</div><!-- /container -->
+
+</body>
+</html>
